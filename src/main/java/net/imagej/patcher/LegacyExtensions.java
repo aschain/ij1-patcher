@@ -1,10 +1,8 @@
 /*
  * #%L
- * ImageJ software for multidimensional image processing and analysis.
+ * ImageJ2 software for multidimensional image processing and analysis.
  * %%
- * Copyright (C) 2009 - 2016 Board of Regents of the University of
- * Wisconsin-Madison, Broad Institute of MIT and Harvard, and Max Planck
- * Institute of Molecular Cell Biology and Genetics.
+ * Copyright (C) 2009 - 2021 ImageJ2 developers.
  * %%
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -266,12 +264,14 @@ class LegacyExtensions {
 				+ "  ij.IJ.run($_, \"8-bit\", \"\");"
 				+ "  if (saved != null && !saved.equals(\"\")) ij.Macro.setOptions(saved);"
 				+ "}");
-			hacker.replaceCallInMethod("ij.plugin.FolderOpener", "boolean showDialog(ij.ImagePlus imp, java.lang.String[] list)",
-				"ij.plugin.FolderOpener$FolderOpenerDialog", "addCheckbox",
+			hacker.replaceCallInMethod("ij.plugin.FolderOpener",
+				"boolean showDialog()",
+				"ij.gui.GenericDialog", "addCheckbox",
 				"$0.addCheckbox(\"Convert to 8-bit Grayscale\", convertToGrayscale);"
 				+ "$0.addCheckbox($1, $2);", 1);
-			hacker.replaceCallInMethod("ij.plugin.FolderOpener", "boolean showDialog(ij.ImagePlus imp, java.lang.String[] list)",
-					"ij.plugin.FolderOpener$FolderOpenerDialog", "getNextBoolean",
+			hacker.replaceCallInMethod("ij.plugin.FolderOpener",
+				"boolean showDialog()",
+				"ij.gui.GenericDialog", "getNextBoolean",
 					"convertToGrayscale = $0.getNextBoolean();"
 					+ "$_ = $0.getNextBoolean();"
 					+ "if (convertToGrayscale && $_) {"
@@ -555,7 +555,7 @@ class LegacyExtensions {
 		// to load it if we patched the class.
 		if (!hacker.existsClass("com.apple.eawt.ApplicationListener")) return;
 
-		hacker.insertAtTopOfMethod("MacAdapter", "public void run(java.lang.String arg)",
+		hacker.insertAtTopOfMethod("ij.plugin.MacAdapter", "public void run(java.lang.String arg)",
 			"return;");
 	}
 

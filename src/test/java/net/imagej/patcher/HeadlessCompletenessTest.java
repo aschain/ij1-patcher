@@ -1,10 +1,8 @@
 /*
  * #%L
- * ImageJ software for multidimensional image processing and analysis.
+ * ImageJ2 software for multidimensional image processing and analysis.
  * %%
- * Copyright (C) 2009 - 2016 Board of Regents of the University of
- * Wisconsin-Madison, Broad Institute of MIT and Harvard, and Max Planck
- * Institute of Molecular Cell Biology and Genetics.
+ * Copyright (C) 2009 - 2021 ImageJ2 developers.
  * %%
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -41,7 +39,6 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 import static org.scijava.test.TestUtils.createTemporaryDirectory;
-import ij.ImageJ;
 
 import java.awt.Frame;
 import java.awt.GraphicsEnvironment;
@@ -55,15 +52,17 @@ import java.util.Hashtable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import javassist.ClassClassPath;
-import javassist.ClassPool;
-import javassist.CtClass;
-import javassist.CtMethod;
 import net.imagej.patcher.LegacyInjector.Callback;
 
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+
+import ij.ImageJ;
+import javassist.ClassClassPath;
+import javassist.ClassPool;
+import javassist.CtClass;
+import javassist.CtMethod;
 
 /**
  * Tests whether the headless functionality is complete.
@@ -129,6 +128,8 @@ public class HeadlessCompletenessTest {
 			"adjustmentValueChanged(java.awt.event.AdjustmentEvent)", //
 			"getInsets(int,int,int,int)", //
 			"getInstance()", //
+			"getLabel()", //
+			"getString(java.awt.dnd.DropTargetDropEvent)", //
 			"getValue(java.lang.String)", //
 			"isMacro()", //
 			"isMatch(java.lang.String,java.lang.String)", //
@@ -141,6 +142,7 @@ public class HeadlessCompletenessTest {
 			"repaint()", //
 			"setCancelLabel(java.lang.String)", //
 			"setFont(java.awt.Font)", //
+			"stripSuffix(java.lang.String,java.lang.String)", //
 			"textValueChanged(java.awt.event.TextEvent)", //
 			"windowActivated(java.awt.event.WindowEvent)", //
 			"windowClosed(java.awt.event.WindowEvent)", //

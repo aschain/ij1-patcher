@@ -1,10 +1,8 @@
 /*
  * #%L
- * ImageJ software for multidimensional image processing and analysis.
+ * ImageJ2 software for multidimensional image processing and analysis.
  * %%
- * Copyright (C) 2009 - 2016 Board of Regents of the University of
- * Wisconsin-Madison, Broad Institute of MIT and Harvard, and Max Planck
- * Institute of Molecular Cell Biology and Genetics.
+ * Copyright (C) 2009 - 2021 ImageJ2 developers.
  * %%
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -82,7 +80,7 @@ class LegacyHeadless  {
 			return;
 		}
 		hacker.commitClass(HeadlessGenericDialog.class);
-		hacker.replaceWithStubMethods("ij.gui.GenericDialog", "paint", "getInsets", "repaint", "showHelp");
+		hacker.replaceWithStubMethods("ij.gui.GenericDialog", "paint", "getInsets", "getParentFrame", "repaint", "showHelp");
 		hacker.replaceSuperclassAndStubifyAWTMethods("ij.gui.GenericDialog", HeadlessGenericDialog.class.getName());
 		hacker.skipAWTInstantiations("ij.gui.GenericDialog");
 
@@ -95,6 +93,8 @@ class LegacyHeadless  {
 		hacker.skipAWTInstantiations("ij.plugin.HyperStackConverter");
 
 		hacker.skipAWTInstantiations("ij.plugin.Duplicator");
+
+		hacker.skipAWTInstantiations("ij.gui.GUI");
 
 		hacker.insertAtTopOfMethod("ij.plugin.filter.ScaleDialog",
 			"java.awt.Panel makeButtonPanel(ij.plugin.filter.SetScaleDialog gd)",

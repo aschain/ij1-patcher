@@ -1,10 +1,8 @@
 /*
  * #%L
- * ImageJ software for multidimensional image processing and analysis.
+ * ImageJ2 software for multidimensional image processing and analysis.
  * %%
- * Copyright (C) 2009 - 2016 Board of Regents of the University of
- * Wisconsin-Madison, Broad Institute of MIT and Harvard, and Max Planck
- * Institute of Molecular Cell Biology and Genetics.
+ * Copyright (C) 2009 - 2021 ImageJ2 developers.
  * %%
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -30,11 +28,6 @@
  */
 package net.imagej.patcher;
 
-import ij.ImagePlus;
-import ij.Macro;
-import ij.gui.DialogListener;
-import ij.plugin.filter.PlugInFilterRunner;
-
 import java.awt.Button;
 import java.awt.Checkbox;
 import java.awt.Color;
@@ -44,9 +37,15 @@ import java.awt.Insets;
 import java.awt.Panel;
 import java.awt.TextArea;
 import java.awt.event.FocusEvent;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Vector;
+
+import ij.ImagePlus;
+import ij.Macro;
+import ij.gui.DialogListener;
+import ij.plugin.filter.PlugInFilterRunner;
 
 /**
  * Rump implementation of a pseudo dialog intended to stand in for the
@@ -81,6 +80,8 @@ public class HeadlessGenericDialog {
 	protected List<Integer> choiceIndices;
 	protected String textArea1, textArea2;
 	protected List<String> radioButtons;
+	protected List<File> files;
+	protected List<File> directories;
 
 	protected int numberfieldIndex = 0, stringfieldIndex = 0, checkboxIndex = 0, choiceIndex = 0, textAreaIndex = 0, radioButtonIndex = 0;
 	protected boolean invalidNumber;
@@ -124,12 +125,16 @@ public class HeadlessGenericDialog {
 		choices.add(items[index]);
 	}
 
-	public void addNumericField(String label, double defaultValue, int digits) {
+	public void addNumericField(String label, double defaultValue) {
 		numbers.add(getMacroParameter(label, defaultValue));
 	}
 
+	public void addNumericField(String label, double defaultValue, int digits) {
+		addNumericField(label, defaultValue);
+	}
+
 	public void addNumericField(String label, double defaultValue, int digits, int columns, String units) {
-		addNumericField(label, defaultValue, digits);
+		addNumericField(label, defaultValue);
 	}
 
 	public void addSlider(String label, double minValue, double maxValue, double defaultValue) {
@@ -222,7 +227,7 @@ public class HeadlessGenericDialog {
     /**
      * Resets the counters before reading the dialog parameters.
      */
-	private void resetCounters() {
+	void resetCounters() {
 		numberfieldIndex = 0;
 		stringfieldIndex = 0;
 		checkboxIndex = 0;
@@ -257,8 +262,15 @@ public class HeadlessGenericDialog {
 	public void setSmartRecording(boolean smartRecording) {}
 	public void enableYesNoCancel() {}
 	public void enableYesNoCancel(String yesLabel, String noLabel) {}
+	public void finalizeRecording() {}
 	public void focusGained(FocusEvent e) {}
 	public void focusLost(FocusEvent e) {}
+	public void addFileField(String label, String defaultPath) {}
+	public void addFileField(String label, String defaultPath, int columns) {}
+	public void addDirectoryField(String label, String defaultPath) {}
+	public void addDirectoryField(String label, String defaultPath, int columns) {}
+	public void addImageChoice(String label, String defaultImage) {}
+	public ImagePlus getNextImage() { return null; }
 	public Button[] getButtons() { return null; }
 	public Vector<?> getCheckboxes() { return null; }
 	public Vector<?> getChoices() { return null; }
@@ -279,6 +291,7 @@ public class HeadlessGenericDialog {
 	public void setOKLabel(String label) {}
 	protected void setup() {}
 	public void accessTextFields() {}
+	public void show() {}
 	public void showHelp() {}
 	public void setLocation(int x, int y) {}
 	public void setDefaultString(int index, String str) {}
