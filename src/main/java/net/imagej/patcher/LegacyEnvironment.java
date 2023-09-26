@@ -2,7 +2,7 @@
  * #%L
  * ImageJ2 software for multidimensional image processing and analysis.
  * %%
- * Copyright (C) 2009 - 2021 ImageJ2 developers.
+ * Copyright (C) 2009 - 2022 ImageJ2 developers.
  * %%
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -109,7 +109,7 @@ public class LegacyEnvironment {
 			main = imagej.getMethod("main", String[].class);
 		}
 		catch (final Exception e) {
-			throw new RuntimeException("Found incompatible ij.IJ class", e);
+			throw new RuntimeException("Found incompatible ImageJ class", e);
 		}
 		// TODO: if we want to allow calling IJ#run(ImagePlus, String, String),
 		// we will need a data translator
