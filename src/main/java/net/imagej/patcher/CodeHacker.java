@@ -2,7 +2,7 @@
  * #%L
  * ImageJ2 software for multidimensional image processing and analysis.
  * %%
- * Copyright (C) 2009 - 2022 ImageJ2 developers.
+ * Copyright (C) 2009 - 2023 ImageJ2 developers.
  * %%
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -84,8 +84,8 @@ import javassist.expr.NewExpr;
  * before they are loaded, for the purpose of injecting new methods and/or
  * altering existing ones.
  * <p>
- * In ImageJ, this mechanism is used to provide new seams into legacy ImageJ1
- * code, so that (e.g.) the modern UI is aware of legacy ImageJ events as they
+ * In ImageJ2, this mechanism is used to provide new seams into original ImageJ
+ * code, so that (e.g.) the modern UI is aware of original ImageJ events as they
  * occur.
  * </p>
  * 
@@ -618,7 +618,7 @@ class CodeHacker {
 				public void edit(final FieldAccess access)
 					throws CannotCompileException
 				{
-					if (access.getFieldName().equals(fieldName)) {
+					if (access.isWriter() && access.getFieldName().equals(fieldName)) {
 						access.replace(newCode);
 						markEdited();
 					}

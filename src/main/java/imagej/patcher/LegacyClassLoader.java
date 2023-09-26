@@ -2,7 +2,7 @@
  * #%L
  * ImageJ2 software for multidimensional image processing and analysis.
  * %%
- * Copyright (C) 2009 - 2022 ImageJ2 developers.
+ * Copyright (C) 2009 - 2023 ImageJ2 developers.
  * %%
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -38,11 +38,7 @@ import java.net.URLClassLoader;
 import java.security.ProtectionDomain;
 
 /**
- * A special purpose class loader to encapsulate ImageJ 1.x "instances" from each other.
- * 
- * @see LegacyEnvironment
- * 
- * @author Johannes Schindelin
+ * @deprecated Use {@link net.imagej.patcher.LegacyClassLoader} instead.
  */
 @Deprecated
 public class LegacyClassLoader extends URLClassLoader {

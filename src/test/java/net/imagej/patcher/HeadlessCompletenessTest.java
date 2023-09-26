@@ -2,7 +2,7 @@
  * #%L
  * ImageJ2 software for multidimensional image processing and analysis.
  * %%
- * Copyright (C) 2009 - 2022 ImageJ2 developers.
+ * Copyright (C) 2009 - 2023 ImageJ2 developers.
  * %%
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -124,6 +124,8 @@ public class HeadlessCompletenessTest {
 		// d) function correctly while headless
 		for (final String name : new String[] {
 			"actionPerformed(java.awt.event.ActionEvent)", //
+			"addEnumChoice(java.lang.String,java.lang.Enum)", //
+			"addEnumChoice(java.lang.String,java.lang.Enum[],java.lang.Enum)", //
 			"addToSameRow()", //
 			"adjustmentValueChanged(java.awt.event.AdjustmentEvent)", //
 			"getInsets(int,int,int,int)", //

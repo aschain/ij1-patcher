@@ -2,7 +2,7 @@
  * #%L
  * ImageJ2 software for multidimensional image processing and analysis.
  * %%
- * Copyright (C) 2009 - 2022 ImageJ2 developers.
+ * Copyright (C) 2009 - 2023 ImageJ2 developers.
  * %%
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -216,7 +216,7 @@ class LegacyExtensions {
 		}
 		if (prefsDir != null) {
 			hacker.overrideFieldWrite("ij.Prefs", "public static java.lang.String getPrefsDir()",
-				"prefsDir", "$_ = \"" + prefsDir + "\";");
+				"prefsDir", "\"" + prefsDir + "\";");
 		}
 
 		// tool names can be prefixes of other tools, watch out for that!
