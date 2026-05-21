@@ -1,5 +1,5 @@
 [![](https://img.shields.io/maven-central/v/net.imagej/ij1-patcher.svg)](http://search.maven.org/#search%7Cgav%7C1%7Cg%3A%22net.imagej%22%20AND%20a%3A%22ij1-patcher%22)
-[![](https://github.com/imagej/ij1-patcher/actions/workflows/build-main.yml/badge.svg)](https://github.com/imagej/ij1-patcher/actions/workflows/build-main.yml)
+[![](https://github.com/imagej/ij1-patcher/actions/workflows/build.yml/badge.svg)](https://github.com/imagej/ij1-patcher/actions/workflows/build.yml)
 
 # Welcome to the ImageJ patcher
 
@@ -55,6 +55,16 @@ Then, create a `LegacyEnvironment`:
 	[... process the image ...]
 	ij1.runMacro("saveAs('jpeg', '" + outputPath + "');");
 ```
+
+If your `ij` jar is already pre-patched with ij1-patcher extension points, you
+can disable runtime bytecode rewriting entirely:
+
+```bash
+-Dij1.patcher.noBytecodePatch=true
+```
+
+In this mode, `ij1-patcher` expects the legacy runtime to already expose
+`ij.IJ._hooks` and `ij.IJ._hooks(LegacyHooks)`.
 
 Note: it is not currently possible to inject an `ImagePlus` instance into the
 legacy environment directly: There will be two different definitions of the

@@ -5,13 +5,13 @@
 	<parent>
 		<groupId>org.scijava</groupId>
 		<artifactId>pom-scijava</artifactId>
-		<version>35.1.0</version>
+		<version>41.0.0</version>
 		<relativePath />
 	</parent>
 
 	<groupId>net.imagej</groupId>
 	<artifactId>ij1-patcher</artifactId>
-	<version>1.2.7-SNAPSHOT</version>
+	<version>2.0.1-SNAPSHOT</version>
 
 	<name>ImageJ 1.x Patcher</name>
 	<description>A runtime patcher to introduce extension points into the original ImageJ (1.x). This project offers extension points for use with ImageJ2 and it also offers limited support for headless operations.</description>
@@ -98,6 +98,11 @@
 			<artifactId>ij</artifactId>
 		</dependency>
 		<dependency>
+			<groupId>io.github.classgraph</groupId>
+			<artifactId>classgraph</artifactId>
+			<version>4.8.162</version>
+		</dependency>
+		<dependency>
 			<groupId>org.javassist</groupId>
 			<artifactId>javassist</artifactId>
 		</dependency>
@@ -182,27 +187,6 @@
 				<configuration>
 					<trimStackTrace>false</trimStackTrace>
 				</configuration>
-			</plugin>
-			<plugin>
-				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>exec-maven-plugin</artifactId>
-				<executions>
-				  <execution>
-				  	<id>first-execution</id>
-				    <phase>install</phase>
-				    <goals>
-				       <goal>exec</goal>
-				    </goals>
-				    <configuration>
-				      <executable>bash</executable>
-				      <workingDirectory>${basedir}</workingDirectory>
-				      <arguments>
-				    	  <argument>-c</argument>
-				    	  <argument>"../copyToFiji.sh jars ${project.artifactId} target/${project.build.finalName}.jar"</argument>
-				      </arguments>
-				    </configuration>
-				  </execution>
-				</executions>
 			</plugin>
 		</plugins>
 	</build>

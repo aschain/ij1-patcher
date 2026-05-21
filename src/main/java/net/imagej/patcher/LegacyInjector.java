@@ -2,7 +2,7 @@
  * #%L
  * ImageJ2 software for multidimensional image processing and analysis.
  * %%
- * Copyright (C) 2009 - 2023 ImageJ2 developers.
+ * Copyright (C) 2009 - 2025 ImageJ2 developers.
  * %%
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -30,13 +30,19 @@
 package net.imagej.patcher;
 
 import java.awt.GraphicsEnvironment;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 import javassist.ClassPool;
 import javassist.NotFoundException;
@@ -49,6 +55,18 @@ import javassist.NotFoundException;
  * @author Curtis Rueden
  */
 public class LegacyInjector {
+
+	public static final String NO_BYTECODE_PATCH_PROPERTY =
+		"ij1.patcher.noBytecodePatch";
+
+	/**
+	 * Classloaders that have already had hooks injected. Used on Java 17+ where
+	 * {@code ClassLoader.findLoadedClass()} is inaccessible, so
+	 * {@link #alreadyPatched} cannot detect repeated calls via reflection alone.
+	 * WeakHashMap ensures classloaders can be garbage-collected when no longer used.
+	 */
+	private static final Set<ClassLoader> patchedClassLoaders =
+		Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
 	/**
 	 * This constant is used in place of EssentialLegacyHooks.class.getName() to
@@ -102,6 +120,14 @@ public class LegacyInjector {
 	 * @param headless whether to include headless patches
 	 */
 	public void injectHooks(final ClassLoader classLoader, boolean headless) {
+		autoEnableNoBytecodePatchMode(classLoader);
+		if (isNoBytecodePatchMode()) {
+			// In no-bytecode mode, callback-based bytecode customizations are ignored.
+			installHooksWithoutBytecodePatch(classLoader);
+			patchedClassLoaders.add(classLoader);
+			return;
+		}
+
 		if (alreadyPatched(classLoader)) return;
 
 		final CodeHacker hacker = inject(classLoader, headless);
@@ -112,6 +138,11 @@ public class LegacyInjector {
 
 		// commit patches
 		hacker.loadClasses();
+
+		// Record this classloader so repeated calls are detected on Java 17+
+		// (where findLoadedClass() is inaccessible and alreadyPatched() returns
+		// false even after a successful patching round).
+		patchedClassLoaders.add(classLoader);
 	}
 
 	/**
@@ -204,6 +235,9 @@ public class LegacyInjector {
 		hacker.insertAtBottomOfMethod("ij.IJ",
 				"static void init(ij.ImageJ imagej, java.applet.Applet theApplet)",
 				"ij.IJ._hooks.initialized();");
+		hacker.insertAtTopOfMethod("ij.IJ",
+				"public static long maxMemory()",
+				"if (maxMemory==0L) maxMemory = new ij.plugin.Memory().maxMemory();");
 
 		// override behavior of ij.ImagePlus
 		hacker.insertAtBottomOfMethod("ij.ImagePlus",
@@ -380,6 +414,19 @@ public class LegacyInjector {
 	}
 
 	public static void preinit(ClassLoader classLoader) {
+		autoEnableNoBytecodePatchMode(classLoader);
+		if (isNoBytecodePatchMode()) {
+			try {
+				final LegacyEnvironment ij1 = new LegacyEnvironment(classLoader,
+					GraphicsEnvironment.isHeadless());
+				ij1.applyPatches();
+			}
+			catch (final ClassNotFoundException e) {
+				throw new RuntimeException(e);
+			}
+			return;
+		}
+
 		if (alreadyPatched(classLoader)) return;
 
 		// find the appropriate class loader in the loader chain
@@ -403,18 +450,86 @@ public class LegacyInjector {
 		}
 	}
 
+	static boolean isNoBytecodePatchMode() {
+		return Boolean.getBoolean(NO_BYTECODE_PATCH_PROPERTY);
+	}
+
+	/**
+	 * Detects an IJ1 jar with built-in hook extension points and enables
+	 * no-bytecode mode automatically for this JVM.
+	 */
+	static void autoEnableNoBytecodePatchMode(final ClassLoader classLoader) {
+		if (isNoBytecodePatchMode()) return;
+		if (!hasBuiltInHookExtensionPoints(classLoader)) return;
+		try {
+			System.setProperty(NO_BYTECODE_PATCH_PROPERTY, "true");
+		}
+		catch (final SecurityException ignored) {
+			// If properties cannot be changed, continue without forcing the mode.
+		}
+	}
+
+	/**
+	 * Checks ij/IJ.class bytes for built-in hook markers without loading ij.IJ.
+	 */
+	static boolean hasBuiltInHookExtensionPoints(final ClassLoader classLoader) {
+		if (classLoader == null) return false;
+		try (InputStream in = classLoader.getResourceAsStream("ij/IJ.class")) {
+			if (in == null) return false;
+			final byte[] bytes = toByteArray(in);
+			final String constantPool = new String(bytes, StandardCharsets.ISO_8859_1);
+			return constantPool.contains("_hooks") &&
+				constantPool.contains("net/imagej/patcher/LegacyHooks");
+		}
+		catch (final IOException e) {
+			return false;
+		}
+	}
+
+	private static byte[] toByteArray(final InputStream in) throws IOException {
+		final ByteArrayOutputStream out = new ByteArrayOutputStream();
+		final byte[] buffer = new byte[8192];
+		for (;;) {
+			final int count = in.read(buffer);
+			if (count < 0) break;
+			out.write(buffer, 0, count);
+		}
+		return out.toByteArray();
+	}
+
+	static LegacyHooks installHooksWithoutBytecodePatch(
+		final ClassLoader classLoader)
+	{
+		try {
+			return installHooks(classLoader, new EssentialLegacyHooks());
+		}
+		catch (final UnsupportedOperationException e) {
+			throw new IllegalStateException("No-bytecode mode requires an IJ jar " +
+				"with extension points already present (ij.IJ._hooks field and " +
+				"ij.IJ._hooks(LegacyHooks) method).", e);
+		}
+	}
+
 	static boolean alreadyPatched(final ClassLoader classLoader) {
+		if (patchedClassLoaders.contains(classLoader)) return true;
 		Class<?> ij = null;
+		boolean checkedViaReflection = false;
 		try {
 			final Method findLoadedClass = ClassLoader.class.getDeclaredMethod("findLoadedClass", String.class);
 			findLoadedClass.setAccessible(true);
+			checkedViaReflection = true;
 			for (ClassLoader loader = classLoader; loader != null; loader = loader.getParent()) {
 				ij = (Class<?>)findLoadedClass.invoke(loader, "ij.IJ");
 				if (ij != null) break;
 			}
 			if (ij == null) return false;
 		} catch (Exception e) {
-			// fall through
+			// Java 17+: findLoadedClass is inaccessible due to strong encapsulation.
+			// We cannot safely check whether ij.IJ is loaded without triggering its
+			// loading, which would prevent patching. Return false so patching can proceed.
+			// If ij.IJ was already loaded and patched, loadClasses() will get a
+			// LinkageError and report it clearly.
+			if (!checkedViaReflection) return false;
 		}
 
 		if (ij == null) try {

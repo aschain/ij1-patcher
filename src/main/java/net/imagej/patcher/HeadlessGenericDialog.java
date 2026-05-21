@@ -2,7 +2,7 @@
  * #%L
  * ImageJ2 software for multidimensional image processing and analysis.
  * %%
- * Copyright (C) 2009 - 2023 ImageJ2 developers.
+ * Copyright (C) 2009 - 2025 ImageJ2 developers.
  * %%
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -313,7 +313,7 @@ public class HeadlessGenericDialog {
 	public boolean isPreviewActive() { return false; }
 
 	/**
-	 * Gets a macro parameter of type <i>boolean</i>.
+	 * Gets a macro parameter of type {@code boolean}.
 	 * 
 	 * @param label
 	 *            the name of the macro parameter
@@ -338,7 +338,10 @@ public class HeadlessGenericDialog {
 			return false;
 		}
 		final char[] options = optionsString.toCharArray();
-		final char[] label = Macro.trimKey(labelString).toCharArray();
+		// NB: Macro.trimKey fails when passed a null. The normal GenericDialog
+		// takes care to guard against null labels in various places.
+		final String nonNullLabelString = labelString == null ? "" : labelString;
+		final char[] label = Macro.trimKey(nonNullLabelString).toCharArray();
 		for (int i = 0; i < options.length; i++) {
 			boolean match = true;
 			// match at start or after space
@@ -367,7 +370,7 @@ public class HeadlessGenericDialog {
 	}
 
 	/**
-	 * Gets a macro parameter of type <i>double</i>.
+	 * Gets a macro parameter of type {@code double}.
 	 * 
 	 * @param label
 	 *            the name of the macro parameter
@@ -376,7 +379,10 @@ public class HeadlessGenericDialog {
 	 * @return the double value
 	 */
 	private static double getMacroParameter(String label, double defaultValue) {
-		String value = Macro.getValue(Macro.getOptions(), label, null);
+		// NB: Macro.getValue fails when passed a null key. The GenericDialog
+		// normally takes care to guard against null labels in various places.
+		String nonNullLabel = label == null ? "" : label;
+		String value = Macro.getValue(Macro.getOptions(), nonNullLabel, null);
 		return value != null ? Double.parseDouble(value) : defaultValue;
 	}
 
@@ -390,6 +396,9 @@ public class HeadlessGenericDialog {
 	 * @return the value
 	 */
 	private static String getMacroParameter(String label, String defaultValue) {
-		return Macro.getValue(Macro.getOptions(), label, defaultValue);
+		// NB: Macro.getValue fails when passed a null key. The GenericDialog
+		// normally takes care to guard against null labels in various places.
+		String nonNullLabel = label == null ? "" : label;
+		return Macro.getValue(Macro.getOptions(), nonNullLabel, defaultValue);
 	}
 }

@@ -2,7 +2,7 @@
  * #%L
  * ImageJ2 software for multidimensional image processing and analysis.
  * %%
- * Copyright (C) 2009 - 2023 ImageJ2 developers.
+ * Copyright (C) 2009 - 2025 ImageJ2 developers.
  * %%
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -79,8 +79,6 @@ public class ImageJ1EncapsulationTest {
 		final Set<String> exceptions = new HashSet<String>();
 		exceptions.add(EssentialLegacyHooks.class.getName());
 		exceptions.add(HeadlessGenericDialog.class.getName());
-		exceptions.add(imagej.patcher.EssentialLegacyHooks.class.getName());
-		exceptions.add(imagej.patcher.HeadlessGenericDialog.class.getName());
 
 		final URL directory = Utils.getLocation(Utils.class);
 		final int prefixLength = directory.toString().length();

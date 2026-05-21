@@ -2,7 +2,7 @@
  * #%L
  * ImageJ2 software for multidimensional image processing and analysis.
  * %%
- * Copyright (C) 2009 - 2023 ImageJ2 developers.
+ * Copyright (C) 2009 - 2025 ImageJ2 developers.
  * %%
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -97,7 +97,13 @@ public class LegacyEnvironment {
 		initializationStackTrace = new Throwable("Initialized here:");
 		try {
 			this.loader = loader != null ? loader : new LegacyClassLoader();
-			injector.injectHooks(loader, headless);
+			if (LegacyInjector.isNoBytecodePatchMode()) {
+				// In no-bytecode mode, configuration callbacks are accepted but ignored.
+				LegacyInjector.installHooksWithoutBytecodePatch(this.loader);
+			}
+			else {
+				injector.injectHooks(this.loader, headless);
+			}
 			final Class<?> ij = this.loader.loadClass("ij.IJ");
 			final Class<?> imagej = this.loader.loadClass("ij.ImageJ");
 			final Class<?> macro = this.loader.loadClass("ij.Macro");
@@ -547,7 +553,8 @@ public class LegacyEnvironment {
 	 * @return true if there is an initialized instance
 	 */
 	public static boolean isImageJ1Initialized(final ClassLoader loader) {
-		if (!LegacyInjector.alreadyPatched(loader)) return false;
+		if (!LegacyInjector.isNoBytecodePatchMode() &&
+			!LegacyInjector.alreadyPatched(loader)) return false;
 		try {
 			return loader.loadClass("ij.IJ").getMethod("getInstance").invoke(null) != null;
 		}
